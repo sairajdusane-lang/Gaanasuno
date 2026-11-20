@@ -8,6 +8,7 @@ import com.gaanasuno.demo.user.dto.UserResponse;
 import com.gaanasuno.demo.user.model.User;
 import com.gaanasuno.demo.user.repository.UserRepository;
 import com.gaanasuno.demo.security.service.JWTService;
+import com.gaanasuno.demo.user.username.service.UsernameGeneratorService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -19,16 +20,18 @@ public class AuthService {
     private final OtpProvider otpProvider;
     private final UserRepository userRepository;
     private final JWTService jwtService;
+    private final UsernameGeneratorService usernameGeneratorService;
 
     @Autowired
     public AuthService(
             OtpProvider otpProvider,
             UserRepository userRepository,
-            JWTService jwtService
+            JWTService jwtService, UsernameGeneratorService usernameGeneratorService
     ) {
         this.otpProvider = otpProvider;
         this.userRepository = userRepository;
         this.jwtService = jwtService;
+        this.usernameGeneratorService = usernameGeneratorService;
     }
 
     public SendOtpResponse sendOtp(String phoneNumber) {
@@ -50,7 +53,7 @@ public class AuthService {
         }
 
         return userRepository.findByPhoneNumber(phoneNumber)
-                .orElseGet(() -> userRepository.save(new User(phoneNumber)));
+                .orElseGet(() -> createNewUser(phoneNumber));
     }
 
     public UserResponse verifyAndGetUserResponse(
@@ -75,7 +78,7 @@ public class AuthService {
         boolean isNewUser = existingUser.isEmpty();
 
         User user = existingUser.orElseGet(
-                () -> userRepository.save(new User(phoneNumber))
+                () -> createNewUser(phoneNumber)
         );
 
         String accessToken = jwtService.generateToken(
@@ -97,7 +100,17 @@ public class AuthService {
                 user.getId(),
                 user.getPhoneNumber(),
                 user.getName(),
+                user.getUsername(),
                 user.getRole().name()
         );
+    }
+
+    private User createNewUser(String phoneNumber) {
+
+        User user = new User(phoneNumber);
+
+        user.setUsername(usernameGeneratorService.generateUsername());
+
+        return userRepository.save(user);
     }
 }

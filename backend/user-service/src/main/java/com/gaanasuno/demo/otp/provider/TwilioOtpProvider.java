@@ -6,7 +6,7 @@ import com.twilio.rest.verify.v2.service.VerificationCheck;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-@Component
+//@Component
 public class TwilioOtpProvider implements OtpProvider {
 
     private final String verifyServiceSid;

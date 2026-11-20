@@ -3,6 +3,7 @@ package com.gaanasuno.demo.otp.provider;
 
 import com.gaanasuno.demo.contract.OtpProvider;
 import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Component;
 
 import java.security.SecureRandom;
 import java.util.Map;
@@ -10,6 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 
 @Profile("local")
+@Component
 public class FakeOtpProvider implements OtpProvider {
 
     private static final long OTP_EXPIRY_MILLIS = 5 * 60 * 1000;

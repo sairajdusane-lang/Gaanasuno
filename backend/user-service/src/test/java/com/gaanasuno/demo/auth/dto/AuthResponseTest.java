@@ -14,6 +14,7 @@ class AuthResponseTest {
                 1L,
                 "+919876543210",
                 null,
+                "user_a8k29x",
                 "USER"
         );
 

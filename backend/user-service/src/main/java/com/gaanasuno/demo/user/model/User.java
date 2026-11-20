@@ -1,3 +1,4 @@
+
 package com.gaanasuno.demo.user.model;
 
 import com.gaanasuno.demo.enums.Role;
@@ -8,7 +9,6 @@ import java.time.LocalDateTime;
 @Table(name = "users")
 public class User {
 
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -18,6 +18,9 @@ public class User {
 
     @Column(length = 100)
     private String name;
+
+    @Column(length = 30, unique = true)
+    private String username;
 
     @Column(length = 255, unique = true)
     private String email;
@@ -60,7 +63,6 @@ public class User {
         this.id = id;
     }
 
-
     public String getPhoneNumber() {
         return phoneNumber;
     }
@@ -75,6 +77,14 @@ public class User {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     public String getEmail() {

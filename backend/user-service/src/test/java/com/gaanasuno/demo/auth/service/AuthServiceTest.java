@@ -7,7 +7,9 @@ import com.gaanasuno.demo.enums.Role;
 import com.gaanasuno.demo.user.model.User;
 import com.gaanasuno.demo.user.repository.UserRepository;
 import com.gaanasuno.demo.security.service.JWTService;
+import com.gaanasuno.demo.user.username.service.UsernameGeneratorService;
 import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
 import java.util.Optional;
@@ -21,11 +23,14 @@ class AuthServiceTest {
     @Mock
     private JWTService jwtService;
 
+    UsernameGeneratorService usernameGeneratorService =
+            mock(UsernameGeneratorService.class);
+
     @Test
     void shouldSendOtpToPhoneNumber() {
         OtpProvider otpProvider = mock(OtpProvider.class);
 
-        AuthService authService = new AuthService(otpProvider,userRepository, jwtService);
+        AuthService authService = new AuthService(otpProvider,userRepository, jwtService,usernameGeneratorService);
 
         authService.sendOtp("+919876543210");
 
@@ -36,7 +41,7 @@ class AuthServiceTest {
     void shouldReturnOtpSentResponse() {
         OtpProvider otpProvider = mock(OtpProvider.class);
 
-        AuthService authService = new AuthService(otpProvider,userRepository, jwtService);
+        AuthService authService = new AuthService(otpProvider,userRepository, jwtService,usernameGeneratorService);
 
         var response = authService.sendOtp("+919876543210");
 
@@ -53,7 +58,7 @@ class AuthServiceTest {
         when(otpProvider.verifyOtp("+919876543210", "123456"))
                 .thenReturn(true);
 
-        AuthService authService = new AuthService(otpProvider,userRepository, jwtService);
+        AuthService authService = new AuthService(otpProvider,userRepository, jwtService,usernameGeneratorService);
 
         boolean result = authService.verifyOtp("+919876543210", "123456");
 
@@ -75,7 +80,7 @@ class AuthServiceTest {
         when(userRepository.findByPhoneNumber("+919876543210"))
                 .thenReturn(Optional.of(existingUser));
 
-        AuthService authService = new AuthService(otpProvider, userRepository, jwtService);
+        AuthService authService = new AuthService(otpProvider, userRepository, jwtService,usernameGeneratorService);
 
         User result = authService.verifyAndGetUser(
                 "+919876543210",
@@ -100,9 +105,12 @@ class AuthServiceTest {
         User savedUser = new User("+919876543210");
 
         when(userRepository.save(any(User.class)))
-                .thenReturn(savedUser);
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
-        AuthService authService = new AuthService(otpProvider, userRepository, jwtService);
+        when(usernameGeneratorService.generateUsername())
+                .thenReturn("user_a8k29x");
+
+        AuthService authService = new AuthService(otpProvider, userRepository, jwtService,usernameGeneratorService);
 
         User result = authService.verifyAndGetUser(
                 "+919876543210",
@@ -110,7 +118,9 @@ class AuthServiceTest {
         );
 
         assertEquals("+919876543210", result.getPhoneNumber());
+        assertEquals("user_a8k29x", result.getUsername());
         verify(userRepository).save(any(User.class));
+        verify(usernameGeneratorService).generateUsername();
     }
 
     @Test
@@ -124,7 +134,8 @@ class AuthServiceTest {
         AuthService authService = new AuthService(
                 otpProvider,
                 userRepository,
-                jwtService
+                jwtService,
+                usernameGeneratorService
         );
 
         assertThrows(
@@ -148,6 +159,7 @@ class AuthServiceTest {
 
         User existingUser = new User("+919876543210");
         existingUser.setName("Sairaj");
+        existingUser.setUsername("user_a8k29x");
 
         when(userRepository.findByPhoneNumber("+919876543210"))
                 .thenReturn(Optional.of(existingUser));
@@ -155,7 +167,8 @@ class AuthServiceTest {
         AuthService authService = new AuthService(
                 otpProvider,
                 userRepository,
-                jwtService
+                jwtService,
+                usernameGeneratorService
         );
 
         UserResponse response = authService.verifyAndGetUserResponse(
@@ -166,6 +179,7 @@ class AuthServiceTest {
         assertEquals("+919876543210", response.phoneNumber());
         assertEquals("Sairaj", response.name());
         assertEquals("USER", response.role());
+        assertEquals("user_a8k29x", response.username());
     }
 
     @Test
@@ -192,7 +206,8 @@ class AuthServiceTest {
         AuthService authService = new AuthService(
                 otpProvider,
                 userRepository,
-                jwtService
+                jwtService,
+                usernameGeneratorService
         );
 
         AuthResponse response = authService.verifyAndAuthenticate(
@@ -229,10 +244,14 @@ class AuthServiceTest {
         when(jwtService.generateToken(1L, "USER"))
                 .thenReturn("mock-access-token");
 
+        when(usernameGeneratorService.generateUsername())
+                .thenReturn("user_b7m42p");
+
         AuthService authService = new AuthService(
                 otpProvider,
                 userRepository,
-                jwtService
+                jwtService,
+                usernameGeneratorService
         );
 
         AuthResponse response = authService.verifyAndAuthenticate(
@@ -243,6 +262,7 @@ class AuthServiceTest {
         assertTrue(response.isNewUser());
 
         verify(userRepository).save(any(User.class));
+        verify(usernameGeneratorService).generateUsername();
     }
 
 
@@ -270,7 +290,8 @@ class AuthServiceTest {
         AuthService authService = new AuthService(
                 otpProvider,
                 userRepository,
-                jwtService
+                jwtService,
+                usernameGeneratorService
         );
 
         AuthResponse response = authService.verifyAndAuthenticate(
@@ -296,7 +317,8 @@ class AuthServiceTest {
         AuthService authService = new AuthService(
                 otpProvider,
                 userRepository,
-                jwtService
+                jwtService,
+                usernameGeneratorService
         );
 
         assertThrows(
