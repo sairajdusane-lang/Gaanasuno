@@ -34,7 +34,6 @@ build/
 
 
 # Application configuration
-src/main/resources/application.properties
 src/main/resources/application-local.yml
 src/test/resources/application.properties
 
@@ -43,3 +42,6 @@ src/test/resources/application.properties
 .env.local
 .env.*
 !.env.example
+
+# IntelliJ IDEA
+.idea/
